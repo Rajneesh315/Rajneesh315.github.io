@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentDir = "~";
 
     function updatePrompt() {
-        promptSymbol = `user@ThinqArch: ${currentDir} $ `;
+        promptSymbol = `${new Date().toLocaleTimeString()} ${currentDir} $ `;
         promptSymElement.innerHTML = promptSymbol;
     }
 
