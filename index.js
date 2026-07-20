@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentDir = "~";
 
     function updatePrompt() {
-        promptSymbol = `rajneesh@ThinqArch:${currentDir}$ `;
+        promptSymbol = `user@ThinqArch: ${currentDir} $ `;
         promptSymElement.innerHTML = promptSymbol;
     }
 
