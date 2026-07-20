@@ -118,6 +118,10 @@ h3 {
 	opacity: 1;
 }
 
+#terminal-input[type="password"] {
+	color: transparent !important;
+}
+
 #autocomplete-popup {
 	position: absolute;
 	left: 0;
@@ -155,7 +159,9 @@ h3 {
 
 .clickable-cmd {
 	text-decoration: underline;
-	text-decoration-color: var(--link-color);
+	text-decoration-thickness: 2px;
+	text-decoration-color: currentColor;
+	color: inherit;
 	cursor: pointer;
 	transition: all 0.2s ease;
 	font-weight: bold;
@@ -220,6 +226,8 @@ li {
 
 .exa-title {
 	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-decoration-color: currentColor;
 	cursor: pointer;
 	color: inherit;
 	font-weight: bold;
@@ -292,9 +300,11 @@ li {
 a {
 	color: inherit;
 	text-decoration: underline;
-	text-decoration-color: var(--link-color);
+	text-decoration-thickness: 2px;
+	text-decoration-color: currentColor;
 }
 
 a:hover {
-	text-decoration-color: currentColor;
+	color: var(--link-color);
+	text-decoration-color: var(--link-color);
 }

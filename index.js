@@ -9,7 +9,10 @@ const COMMANDS = [
     "neofetch",
     "fastfetch",
     "fetch",
-    "ls -la ./projects"
+    "ls",
+    "ls ./projects",
+    "cd projects",
+    "cd .."
 ];
 
 // Content Maps
@@ -47,24 +50,15 @@ document.addEventListener("DOMContentLoaded", () => {
     let isSudoMode = false;
     let currentSuggestions = [];
     let selectedSuggestionIndex = -1;
+    let currentDir = "~";
 
-    // Fetch the correct OS prompt symbol handled by common.js if available
-    setTimeout(() => {
-        const hiddenPrompt = document.getElementById("prompt");
-        if (hiddenPrompt && hiddenPrompt.innerHTML) {
-            promptSymbol = hiddenPrompt.innerHTML;
-        } else {
-            // Fallback logic
-            let OSName = "Unknown OS";
-            if (navigator.userAgent.indexOf("Win") != -1) OSName = "Win";
-            if (navigator.userAgent.indexOf("Mac") != -1) OSName = "Mac";
-            if (navigator.userAgent.indexOf("Linux") != -1) OSName = "Linux";
-            if (OSName === "Win") promptSymbol = "> ";
-            else if (OSName === "Mac" || OSName === "Linux") promptSymbol = "$ ";
-            else promptSymbol = "~ ";
-        }
+    function updatePrompt() {
+        promptSymbol = `rajneesh@ThinqArch:${currentDir}$ `;
         promptSymElement.innerHTML = promptSymbol;
-    }, 50);
+    }
+
+    // Set initial prompt
+    updatePrompt();
 
     // Startup Sequence
     setTimeout(() => {
@@ -77,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
         printHTML(`<p>Try running some of these commands: </p>
         <div><span class="clickable-cmd" onclick="window.runCommand('whoami')">whoami</span></div>
         <div><span class="clickable-cmd" onclick="window.runCommand('cat experience.txt')">cat experience.txt</span></div>
-        <div><span class="clickable-cmd" onclick="window.runCommand('ls -la ./projects')">ls -la ./projects</span></div>
+        <div><span class="clickable-cmd" onclick="window.runCommand('ls ./projects')">ls ./projects</span></div>
         <div><span class="clickable-cmd" onclick="window.runCommand('skillfetch')">skillfetch</span></div>
         <div><span class="clickable-cmd" onclick="window.runCommand('pacman -Qi Raj | grep &quot;Contacts&quot;')">pacman -Qi Raj | grep "Contacts"</span></div>`);
         inputLine.style.display = "flex";
@@ -102,6 +96,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 inputField.value = cmd;
                 popupField.style.display = "none";
                 inputField.focus();
+
+                // Immediately execute if clicked
+                currentSuggestions = [];
+                handleCommand(cmd);
             });
             popupField.appendChild(li);
         });
@@ -128,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 printHTML(`<p class="error-msg">su: Authentication failure</p>`);
                 isSudoMode = false;
                 inputField.type = "text";
-                promptSymElement.innerHTML = promptSymbol;
+                updatePrompt();
                 inputField.value = "";
                 return;
             }
@@ -171,7 +169,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (e.key === "Enter") {
             e.preventDefault();
-            const cmd = inputField.value.trim();
+            let cmd = inputField.value.trim();
+            if (popupField.style.display === "block" && selectedSuggestionIndex >= 0 && selectedSuggestionIndex < currentSuggestions.length) {
+                cmd = currentSuggestions[selectedSuggestionIndex];
+            }
             currentSuggestions = [];
             renderPopup();
             handleCommand(cmd);
@@ -214,6 +215,20 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        if (cmd.startsWith("cd ")) {
+            let dir = cmd.substring(3).trim();
+            if (dir === "projects" || dir === "./projects" || dir === "projects/") {
+                currentDir = "~/projects";
+            } else if (dir === ".." || dir === "~") {
+                currentDir = "~";
+            } else {
+                printHTML(`<p class="error-msg">cd: ${dir}: No such file or directory</p>`);
+            }
+            updatePrompt();
+            window.scrollTo(0, document.body.scrollHeight);
+            return;
+        }
+
         switch (cmd) {
             case "clear":
                 terminalOutput.innerHTML = "";
@@ -221,11 +236,6 @@ document.addEventListener("DOMContentLoaded", () => {
             case "whoami":
                 printHTML(`<h1>Rajneesh Kumar</h1>
 					<p class="bio">Electronics and Communication Engineering Undergrad at USICT</p>`);
-                break;
-            case "cat experience.txt":
-                printHTML(`<div class="card">
-						<p>Research Intern at CPS Lab, IIC DU South Campus (Jun 2026 - Present). Focus: Investigating periodic federated weight-averaging across digital twin instances to improve sim-to-sim transfer robustness for robotic manipulation tasks.</p>
-					</div>`);
                 break;
             case "skillfetch":
                 printHTML(`<ul class="skills-list">
@@ -266,7 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 /   \\                    │ ├ -> Arch Linux x86_64
                /     \\                   │ └ -> fish 4.8.1
               /       \\                   EDUCATION
-             />,       \\                 │ ├ -> CBSE 12th - 77.4%
+             /&gt;,       \\                 │ ├ -> CBSE 12th - 77.4%
             /  \`*.      \\                │ ├ -> CBSE 10th - 93.1%
            /      \`      \\               │ ├ -> B. Tech ECE - GGSIPU
           /               \\              │ ├ -> Graduation - 2028
@@ -275,43 +285,47 @@ document.addEventListener("DOMContentLoaded", () => {
        /      ,/'   \`\\.      \\           │ ├ -> C, C++, Python, Rust, Bash
       /      .|'     \`|.   _  \\          │ ├ -> ESP32, Arduino, KiCad, Ngspice
      /       :|.     ,|;    \`+.\\         │ ├ -> Arch Linux, Kernel, Drivers
-    /        .\\:     ;/,      "<\\        │ ├ -> github.com/Rajneesh315
-   /     __,--+"     "+--.__     \\       │ ├ -> linkedin.com/in/god-of-night
+    /        .\\:     ;/,      "&lt;\\        │ ├ -> <a href="https://github.com/Rajneesh315" target="_blank">github.com/Rajneesh315</a>
+   /     __,--+"     "+--.__     \\       │ ├ -> <a href="https://linkedin.com/in/god-of-night" target="_blank">linkedin.com/in/god-of-night</a>
   /  _,+'"                 "'+._  \\      │ ├ -> 8.18 GiB / 16.00 GiB (51%)
  /,-'                           \`-.\\     │ ├ -> 11.66 MiB / 4.00 GiB (0%)
 '                                   '    │ ├ -> 19 hours, 52 mins
                                          └────────────────────────────────────────────────────────────┘`;
-                printHTML(`<div class="ascii-art" style="font-family: monospace; white-space: pre;">${fastfetchAscii.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>`);
+                printHTML(`<div class="ascii-art" style="font-family: monospace; white-space: pre;">${fastfetchAscii}</div>`);
                 break;
-            case "ls -la ./projects":
-                printHTML(`<div class="exa-table">
-                    <div class="exa-row">
-                        <span class="exa-cell exa-permissions" style="color: #4db8ff">drwxr-xr-x</span>
-                        <span class="exa-cell exa-date" style="color: #666">2026-07-20</span>
-                        <span class="exa-cell exa-title" onclick="window.runCommand('cat predictive_maintenance')">predictive_maintenance</span>
-                        <span class="exa-cell tech-stack">[C++, ESP32, ML]</span>
-                    </div>
-                    <div class="exa-row">
-                        <span class="exa-cell exa-permissions" style="color: #4db8ff">drwxr-xr-x</span>
-                        <span class="exa-cell exa-date" style="color: #666">2026-06-15</span>
-                        <span class="exa-cell exa-title" onclick="window.runCommand('cat eda_linux')">eda_linux</span>
-                        <span class="exa-cell tech-stack">[KiCad, Ngspice]</span>
-                    </div>
-                    <div class="exa-row">
-                        <span class="exa-cell exa-permissions" style="color: #4db8ff">drwxr-xr-x</span>
-                        <span class="exa-cell exa-date" style="color: #666">2025-11-10</span>
-                        <span class="exa-cell exa-title" onclick="window.runCommand('cat robot_alarm')">robot_alarm</span>
-                        <span class="exa-cell tech-stack">[Arduino, C++]</span>
-                    </div>
-                </div>`);
+            case "ls":
+                if (currentDir === "~") {
+                    printHTML(`<p><span class="clickable-cmd exa-title" onclick="window.runCommand('cd projects')">projects</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat experience.txt')">experience.txt</span></p>`);
+                } else if (currentDir === "~/projects") {
+                    printHTML(`<p><span class="clickable-cmd exa-title" onclick="window.runCommand('cat predictive_maintenance')">predictive_maintenance</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat eda_linux')">eda_linux</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat robot_alarm')">robot_alarm</span></p>`);
+                }
+                break;
+            case "ls ./projects":
+            case "ls projects":
+                printHTML(`<p><span class="clickable-cmd exa-title" onclick="window.runCommand('cat projects/predictive_maintenance')">predictive_maintenance</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat projects/eda_linux')">eda_linux</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat projects/robot_alarm')">robot_alarm</span></p>`);
                 break;
             default:
                 if (cmd.startsWith("cat ")) {
-                    const file = cmd.substring(4).trim();
-                    if (PROJECT_CONTENT[file]) {
+                    let file = cmd.substring(4).trim();
+
+                    // Handle paths relative to current directory
+                    if (file.startsWith("./")) {
+                        file = file.substring(2);
+                    }
+                    if (currentDir === "~/projects" && !file.includes("/")) {
+                        file = "projects/" + file;
+                    }
+
+                    if (file === "experience.txt") {
+                        printHTML(`<div class="card">
+						<p>Research Intern at CPS Lab, IIC DU South Campus (Jun 2026 - Present). Focus: Investigating periodic federated weight-averaging across digital twin instances to improve sim-to-sim transfer robustness for robotic manipulation tasks.</p>
+					</div>`);
+                    } else if (file.startsWith("projects/") && PROJECT_CONTENT[file.substring(9)]) {
+                        printHTML(`<div class="project-details card">${PROJECT_CONTENT[file.substring(9)]}</div>`);
+                    } else if (PROJECT_CONTENT[file]) {
                         printHTML(`<div class="project-details card">${PROJECT_CONTENT[file]}</div>`);
                     } else {
-                        printHTML(`<p class="error-msg">cat: ${file}: No such file or directory</p>`);
+                        printHTML(`<p class="error-msg">cat: ${cmd.substring(4).trim()}: No such file or directory</p>`);
                     }
                 } else {
                     printHTML(`<p class="error-msg">fish: command not found: ${cmd.split(" ")[0]}</p>`);
