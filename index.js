@@ -39,12 +39,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const terminalOutput = document.getElementById("terminal-output");
     const inputLine = document.getElementById("input-line");
     const inputField = document.getElementById("terminal-input");
-    const ghostField = document.getElementById("autocomplete-ghost");
+    const popupField = document.getElementById("autocomplete-popup");
     const promptSymElement = document.getElementById("active-prompt-sym");
 
     let promptSymbol = "$ "; // Default
     let sessionHistory = [];
     let isSudoMode = false;
+    let currentSuggestions = [];
+    let selectedSuggestionIndex = -1;
 
     // Fetch the correct OS prompt symbol handled by common.js if available
     setTimeout(() => {
@@ -67,38 +69,56 @@ document.addEventListener("DOMContentLoaded", () => {
     // Startup Sequence
     setTimeout(() => {
         const banner = `
-  _    _ ______ _      _      ____        __          __  ____  _____  _      _____  
- | |  | |  ____| |    | |    / __ \\       \\ \\        / / / __ \\|  __ \\| |    |  __ \\ 
- | |__| | |__  | |    | |   | |  | |       \\ \\  /\\  / / | |  | | |__) | |    | |  | |
- |  __  |  __| | |    | |   | |  | |        \\ \\/  \\/ /  | |  | |  _  /| |    | |  | |
- | |  | | |____| |____| |___| |__| |         \\  /\\  /   | |__| | | \\ \\| |____| |__| |
- |_|  |_|______|______|______\\____/           \\/  \\/     \\____/|_|  \\_\\______|_____/ 
-                                                                                     `;
+█░░█ █▀▀ █░░ █░░ █▀▀█ 　 █░░░█ █▀▀█ █▀▀█ █░░ █▀▀▄ 
+█▀▀█ █▀▀ █░░ █░░ █░░█ 　 █▄█▄█ █░░█ █▄▄▀ █░░ █░░█ 
+▀░░▀ ▀▀▀ ▀▀▀ ▀▀▀ ▀▀▀▀ 　 ░▀░▀░ ▀▀▀▀ ▀░▀▀ ▀▀▀ ▀▀▀░`;
 
-        printHTML(`<div class="ascii-art">${banner}</div><p>this is Raj</p>`);
-        printHTML(`<p>Try running some of these commands: <br/>
-            <span class="clickable-cmd" onclick="window.runCommand('whoami')">whoami</span>, 
-            <span class="clickable-cmd" onclick="window.runCommand('ls -la ./projects')">ls -la ./projects</span>, 
-            <span class="clickable-cmd" onclick="window.runCommand('neofetch')">neofetch</span>
-        </p>`);
+        printHTML(`<div class="ascii-art">${banner}</div>`);
+        printHTML(`<p>Try running some of these commands: </p>
+        <div><span class="clickable-cmd" onclick="window.runCommand('whoami')">whoami</span></div>
+        <div><span class="clickable-cmd" onclick="window.runCommand('cat experience.txt')">cat experience.txt</span></div>
+        <div><span class="clickable-cmd" onclick="window.runCommand('ls -la ./projects')">ls -la ./projects</span></div>
+        <div><span class="clickable-cmd" onclick="window.runCommand('skillfetch')">skillfetch</span></div>
+        <div><span class="clickable-cmd" onclick="window.runCommand('pacman -Qi Raj | grep &quot;Contacts&quot;')">pacman -Qi Raj | grep "Contacts"</span></div>`);
         inputLine.style.display = "flex";
         inputField.focus();
-    }, 5000); // 2s delay + 3s animation
+    }, 100);
 
     // Autocomplete Logic
+    function renderPopup() {
+        if (currentSuggestions.length === 0) {
+            popupField.style.display = "none";
+            return;
+        }
+        popupField.innerHTML = "";
+        currentSuggestions.forEach((cmd, idx) => {
+            const li = document.createElement("li");
+            li.textContent = cmd;
+            if (idx === selectedSuggestionIndex) {
+                li.classList.add("selected");
+            }
+            li.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                inputField.value = cmd;
+                popupField.style.display = "none";
+                inputField.focus();
+            });
+            popupField.appendChild(li);
+        });
+        popupField.style.display = "block";
+    }
+
     inputField.addEventListener("input", () => {
         if (isSudoMode) return;
         const val = inputField.value;
         if (val.length === 0) {
-            ghostField.textContent = "";
+            currentSuggestions = [];
+            renderPopup();
             return;
         }
-        const match = COMMANDS.find(cmd => cmd.startsWith(val));
-        if (match) {
-            ghostField.textContent = match;
-        } else {
-            ghostField.textContent = "";
-        }
+        currentSuggestions = COMMANDS.filter(cmd => cmd.toLowerCase().includes(val.toLowerCase()));
+        selectedSuggestionIndex = currentSuggestions.length > 0 ? 0 : -1;
+        renderPopup();
     });
 
     inputField.addEventListener("keydown", (e) => {
@@ -115,24 +135,57 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        if (e.key === " " && inputField.value.trim() === "") {
+            e.preventDefault();
+            currentSuggestions = COMMANDS.filter(c => !sessionHistory.includes(c));
+            selectedSuggestionIndex = currentSuggestions.length > 0 ? 0 : -1;
+            renderPopup();
+            return;
+        }
+
+        if (popupField.style.display === "block") {
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                selectedSuggestionIndex = (selectedSuggestionIndex + 1) % currentSuggestions.length;
+                renderPopup();
+                return;
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                selectedSuggestionIndex = (selectedSuggestionIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+                renderPopup();
+                return;
+            } else if (e.key === "Tab" || e.key === "ArrowRight") {
+                e.preventDefault();
+                if (selectedSuggestionIndex >= 0 && selectedSuggestionIndex < currentSuggestions.length) {
+                    inputField.value = currentSuggestions[selectedSuggestionIndex];
+                    currentSuggestions = [];
+                    renderPopup();
+                }
+                return;
+            } else if (e.key === "Escape") {
+                currentSuggestions = [];
+                renderPopup();
+                return;
+            }
+        }
+
         if (e.key === "Enter") {
             e.preventDefault();
             const cmd = inputField.value.trim();
+            currentSuggestions = [];
+            renderPopup();
             handleCommand(cmd);
-        } else if (e.key === "Tab" || e.key === "ArrowRight") {
-            const ghost = ghostField.textContent;
-            if (ghost && ghost.startsWith(inputField.value) && inputField.value.length > 0) {
-                e.preventDefault();
-                inputField.value = ghost;
-                ghostField.textContent = "";
-            } else if ((e.key === "Tab" || e.key === " ") && inputField.value.trim() === "") {
-                e.preventDefault();
-                const unrun = COMMANDS.filter(c => !sessionHistory.includes(c));
-                if (unrun.length > 0) {
-                    appendPrompt(inputField.value);
-                    printHTML(`<p>${unrun.join('  ')}</p>`);
-                }
-            }
+        } else if (e.key === "Tab") {
+            e.preventDefault();
+        }
+    });
+
+    inputField.addEventListener("blur", () => {
+        popupField.style.display = "none";
+    });
+    inputField.addEventListener("focus", () => {
+        if (currentSuggestions.length > 0) {
+            popupField.style.display = "block";
         }
     });
 
@@ -149,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         appendPrompt(cmd);
         inputField.value = "";
-        ghostField.textContent = "";
+
         if (!sessionHistory.includes(cmd) && COMMANDS.includes(cmd)) {
             sessionHistory.push(cmd);
         }
@@ -167,21 +220,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 break;
             case "whoami":
                 printHTML(`<h1>Rajneesh Kumar</h1>
-					<p class="bio">Electronics and Communication Engineering Undergrad at USICT (Batch 2028). Focused on Embedded Systems, Edge AI, and Linux Systems.</p>`);
+					<p class="bio">Electronics and Communication Engineering Undergrad at USICT</p>`);
                 break;
             case "cat experience.txt":
                 printHTML(`<div class="card">
-						<h3>CPS Lab, IIC DU South Campus</h3>
-						<p class="subtitle">Research Intern | Jun 2026 - Present</p>
-						<p>Focus: Investigating periodic federated weight-averaging (FedAvg-style) across digital twin instances to improve sim-to-sim transfer robustness for robotic manipulation tasks.</p>
+						<p>Research Intern at CPS Lab, IIC DU South Campus (Jun 2026 - Present). Focus: Investigating periodic federated weight-averaging across digital twin instances to improve sim-to-sim transfer robustness for robotic manipulation tasks.</p>
 					</div>`);
                 break;
             case "skillfetch":
                 printHTML(`<ul class="skills-list">
-						<li><strong>Languages:</strong> Python (Pandas, NumPy, Matplotlib), C, C++, SQL, Bash Scripting</li>
-						<li><strong>Systems & Linux:</strong> Arch Linux, Kernel Troubleshooting, Bootloader Management (GRUB/Systemd-boot), Driver Debugging</li>
+						<li><strong>Languages:</strong> Python (Pandas, NumPy, Matplotlib), C, C++, SQL/MySQL, Bash Scripting</li>
+						<li><strong>Systems & Linux:</strong> Arch Linux (5+ years), Package/Dependency Management, Kernel Troubleshooting, Bootloader Management (GRUB/Systemd-boot), Driver Debugging</li>
 						<li><strong>Hardware & Embedded:</strong> ESP32, STM32, Arduino, TinyML, I2C/SPI Protocols, Robotics</li>
-						<li><strong>Developer Tools:</strong> Git/GitHub, Wireshark, KiCad, Ngspice, MATLAB/Octave, Neovim</li>
+						<li><strong>Developer Tools:</strong> Git/GitHub, Wireshark, KiCad (PCB Design), Ngspice, MATLAB/Octave, OrCAD, Neovim</li>
 					</ul>`);
                 break;
             case "history | grep achievements":
@@ -196,49 +247,59 @@ document.addEventListener("DOMContentLoaded", () => {
                         <p><strong>GitHub:</strong> <a href="https://github.com/Rajneesh315" target="_blank">github.com/Rajneesh315</a></p>
                         <p><strong>LinkedIn:</strong> <a href="https://linkedin.com/in/god-of-night" target="_blank">linkedin.com/in/god-of-night</a></p>
                         <p><strong>Codeforces:</strong> <a href="https://codeforces.com/profile/god_of_night" target="_blank">codeforces.com/profile/god_of_night</a></p>
-                        <p><strong>Email:</strong> <a href="mailto:rajneesh315@example.com">rajneesh315@example.com</a></p>
+                        <p><strong>Email:</strong> <a href="mailto:rajneesh.6316412824@std.ggsipu.ac.in">rajneesh.6316412824@std.ggsipu.ac.in</a></p>
                     </div>`);
                 break;
             case "uname -a":
-                printHTML(`<p>Linux portfolio 6.9.1-arch1-1 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux | Rajneesh Kumar | ECE Undergrad</p>`);
+                printHTML(`<p>Rajneesh Kumar B.Tech 2024-28 ECE Edge-AI GNU/Linux</p>`);
                 break;
             case "neofetch":
             case "fastfetch":
             case "fetch":
-                printHTML(`<div class="neofetch-container">
-                    <div class="neofetch-ascii">
-       /\\
-      /  \\
-     /____\\
-    /      \\
-   /        \\
-  /__________\\
-                    </div>
-                    <div class="neofetch-info">
-                        <div class="neofetch-row"><span class="neofetch-key">User</span><span class="neofetch-val">Rajneesh Kumar</span></div>
-                        <div class="neofetch-row"><span class="neofetch-key">Role</span><span class="neofetch-val">ECE Undergrad @ USICT</span></div>
-                        <div class="neofetch-row"><span class="neofetch-key">Interests</span><span class="neofetch-val">Embedded, Edge AI, Linux</span></div>
-                        <div class="neofetch-row"><span class="neofetch-key">Uptime</span><span class="neofetch-val">Since 2005</span></div>
-                    </div>
-                </div>`);
+                const fastfetchAscii = `                                         ┌────────────────────────────────────────────────────────────┐
+                                          rajneesh@ThinqArch
+                                         └────────────────────────────────────────────────────────────┘
+                                                                                   
+                                         ┌────────────────────────────────────────────────────────────┐
+                  .                       About
+                 / \\                     │ ├ -> Rajneesh Kumar
+                /   \\                    │ ├ -> Arch Linux x86_64
+               /     \\                   │ └ -> fish 4.8.1
+              /       \\                   EDUCATION
+             />,       \\                 │ ├ -> CBSE 12th - 77.4%
+            /  \`*.      \\                │ ├ -> CBSE 10th - 93.1%
+           /      \`      \\               │ ├ -> B. Tech ECE - GGSIPU
+          /               \\              │ ├ -> Graduation - 2028
+         /                 \\             │ └ -> batman.png
+        /      ,.-+-..      \\             Skills
+       /      ,/'   \`\\.      \\           │ ├ -> C, C++, Python, Rust, Bash
+      /      .|'     \`|.   _  \\          │ ├ -> ESP32, Arduino, KiCad, Ngspice
+     /       :|.     ,|;    \`+.\\         │ ├ -> Arch Linux, Kernel, Drivers
+    /        .\\:     ;/,      "<\\        │ ├ -> github.com/Rajneesh315
+   /     __,--+"     "+--.__     \\       │ ├ -> linkedin.com/in/god-of-night
+  /  _,+'"                 "'+._  \\      │ ├ -> 8.18 GiB / 16.00 GiB (51%)
+ /,-'                           \`-.\\     │ ├ -> 11.66 MiB / 4.00 GiB (0%)
+'                                   '    │ ├ -> 19 hours, 52 mins
+                                         └────────────────────────────────────────────────────────────┘`;
+                printHTML(`<div class="ascii-art" style="font-family: monospace; white-space: pre;">${fastfetchAscii.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>`);
                 break;
             case "ls -la ./projects":
                 printHTML(`<div class="exa-table">
                     <div class="exa-row">
-                        <span class="exa-cell exa-permissions">drwxr-xr-x</span>
-                        <span class="exa-cell exa-date">2026-07-20</span>
+                        <span class="exa-cell exa-permissions" style="color: #4db8ff">drwxr-xr-x</span>
+                        <span class="exa-cell exa-date" style="color: #666">2026-07-20</span>
                         <span class="exa-cell exa-title" onclick="window.runCommand('cat predictive_maintenance')">predictive_maintenance</span>
                         <span class="exa-cell tech-stack">[C++, ESP32, ML]</span>
                     </div>
                     <div class="exa-row">
-                        <span class="exa-cell exa-permissions">drwxr-xr-x</span>
-                        <span class="exa-cell exa-date">2026-06-15</span>
+                        <span class="exa-cell exa-permissions" style="color: #4db8ff">drwxr-xr-x</span>
+                        <span class="exa-cell exa-date" style="color: #666">2026-06-15</span>
                         <span class="exa-cell exa-title" onclick="window.runCommand('cat eda_linux')">eda_linux</span>
                         <span class="exa-cell tech-stack">[KiCad, Ngspice]</span>
                     </div>
                     <div class="exa-row">
-                        <span class="exa-cell exa-permissions">drwxr-xr-x</span>
-                        <span class="exa-cell exa-date">2025-11-10</span>
+                        <span class="exa-cell exa-permissions" style="color: #4db8ff">drwxr-xr-x</span>
+                        <span class="exa-cell exa-date" style="color: #666">2025-11-10</span>
                         <span class="exa-cell exa-title" onclick="window.runCommand('cat robot_alarm')">robot_alarm</span>
                         <span class="exa-cell tech-stack">[Arduino, C++]</span>
                     </div>
@@ -277,7 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Focus input when clicking anywhere on body
     document.body.addEventListener("click", (e) => {
-        if (e.target.tagName !== "A" && e.target.tagName !== "SPAN" && !e.target.classList.contains("clickable-cmd") && !e.target.classList.contains("exa-title")) {
+        if (e.target.tagName !== "A" && e.target.tagName !== "SPAN" && !e.target.classList.contains("clickable-cmd") && !e.target.classList.contains("exa-title") && e.target.tagName !== "LI") {
             inputField.focus();
         }
     });
