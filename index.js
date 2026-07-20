@@ -63,9 +63,14 @@ document.addEventListener("DOMContentLoaded", () => {
     // Startup Sequence
     setTimeout(() => {
         const banner = `
-█░░█ █▀▀ █░░ █░░ █▀▀█ 　 █░░░█ █▀▀█ █▀▀█ █░░ █▀▀▄ 
-█▀▀█ █▀▀ █░░ █░░ █░░█ 　 █▄█▄█ █░░█ █▄▄▀ █░░ █░░█ 
-▀░░▀ ▀▀▀ ▀▀▀ ▀▀▀ ▀▀▀▀ 　 ░▀░▀░ ▀▀▀▀ ▀░▀▀ ▀▀▀ ▀▀▀░`;
+
+█──█ █▀▀ █── █── █▀▀█ 　 
+█▀▀█ █▀▀ █── █── █──█ 　 
+▀──▀ ▀▀▀ ▀▀▀ ▀▀▀ ▀▀▀▀ 　 
+
+█───█ █▀▀█ █▀▀█ █── █▀▀▄ 
+█▄█▄█ █──█ █▄▄▀ █── █──█ 
+─▀─▀─ ▀▀▀▀ ▀─▀▀ ▀▀▀ ▀▀▀─`;
 
         printHTML(`<div class="ascii-art">${banner}</div>`);
         printHTML(`<p>Try running some of these commands: </p>
