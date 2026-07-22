@@ -5,6 +5,7 @@
 	--border-color: #ccc;
 	--term-dim: rgba(0, 0, 0, 0.4);
 	--popup-bg: #f9f9f9;
+	--prompt-color: navy;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -12,6 +13,7 @@
 		--border-color: #333;
 		--term-dim: rgba(245, 245, 220, 0.4);
 		--popup-bg: #222;
+		--prompt-color: cyan;
 	}
 }
 
@@ -78,6 +80,7 @@ h3 {
 
 .prompt-sym {
 	margin-right: 0.5rem;
+	color: var(--prompt-color);
 }
 
 .cmd-text {
@@ -155,6 +158,12 @@ h3 {
 /* Executed blocks */
 .log-block {
 	margin-bottom: 1.5rem;
+	animation: slideUpFade 0.3s ease-out forwards;
+}
+
+@keyframes slideUpFade {
+	from { opacity: 0; transform: translateY(10px); }
+	to { opacity: 1; transform: translateY(0); }
 }
 
 .clickable-cmd {

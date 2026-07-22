@@ -10,14 +10,18 @@ const COMMANDS = [
     "fastfetch",
     "fetch",
     "ls",
+    "ls -l",
     "ls ./projects",
+    "ls -l ./projects",
+    "ls projects",
+    "ls -l projects",
     "cd projects",
     "cd .."
 ];
 
 // Content Maps
 const PROJECT_CONTENT = {
-    "predictive_maintenance": `<h3>Smart Predictive Maintenance System using Edge AI</h3>
+    "predictive_maintenance.txt": `<h3>Smart Predictive Maintenance System using Edge AI</h3>
         <p class="tech">[ C++, Python, ESP32, MPU6500 ]</p>
         <ul>
             <li>Engineered a self-contained embedded PdM node using an ESP32-S3 for localized processing.</li>
@@ -25,13 +29,13 @@ const PROJECT_CONTENT = {
             <li>Deployed a "Dual-Brain" ML architecture (int8 Neural Network + K-Means detector) achieving 1ms inference times using 1.5 KB RAM.</li>
         </ul>
         <div class="placeholder-img">[ Placeholder: ESP32 Hardware Setup ]</div>`,
-    "eda_linux": `<h3>Electronic Design Automation (EDA) on Linux</h3>
+    "eda_linux.txt": `<h3>Electronic Design Automation (EDA) on Linux</h3>
         <p class="tech">[ KiCad, Ngspice ]</p>
         <ul>
             <li>Designed and simulated Colpitts and Hartley oscillators using an open-source toolchain.</li>
             <li>Validated simulation models against a physical hardware prototype measuring 48.3 kHz oscillation.</li>
         </ul>`,
-    "robot_alarm": `<h3>Autonomous Line-Following Robot & Alarm System</h3>
+    "robot_alarm.txt": `<h3>Autonomous Line-Following Robot & Alarm System</h3>
         <p class="tech">[ Arduino, C++ ]</p>
         <ul>
             <li>Designed an autonomous path-tracking robot using IR sensors and real-time motor control logic.</li>
@@ -207,6 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         appendPrompt(cmd);
         inputField.value = "";
+        inputLine.style.display = "none";
 
         if (!sessionHistory.includes(cmd) && COMMANDS.includes(cmd)) {
             sessionHistory.push(cmd);
@@ -215,10 +220,26 @@ document.addEventListener("DOMContentLoaded", () => {
         if (cmd === "su" || cmd === "sudo") {
             isSudoMode = true;
             inputField.type = "password";
-            promptSymElement.innerHTML = "Password: ";
+            setTimeout(() => {
+                promptSymElement.innerHTML = "Password: ";
+                inputLine.style.display = "flex";
+                inputField.focus();
+                window.scrollTo(0, document.body.scrollHeight);
+            }, 150);
             return;
         }
 
+        executeCommand(cmd);
+
+        setTimeout(() => {
+            updatePrompt();
+            inputLine.style.display = "flex";
+            inputField.focus();
+            window.scrollTo(0, document.body.scrollHeight);
+        }, 150);
+    }
+
+    function executeCommand(cmd) {
         if (cmd.startsWith("cd ")) {
             let dir = cmd.substring(3).trim();
             if (dir === "projects" || dir === "./projects" || dir === "projects/") {
@@ -228,49 +249,41 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 printHTML(`<p class="error-msg">cd: ${dir}: No such file or directory</p>`);
             }
-            updatePrompt();
-            window.scrollTo(0, document.body.scrollHeight);
             return;
         }
 
-        switch (cmd) {
-            case "clear":
-                terminalOutput.innerHTML = "";
-                break;
-            case "whoami":
-                printHTML(`<h1>Rajneesh Kumar</h1>
-					<p class="bio">Electronics and Communication Engineering Undergrad at USICT</p>`);
-                break;
-            case "skillfetch":
-                printHTML(`<ul class="skills-list">
+        let parts = cmd.split(" ").filter(Boolean);
+        let baseCmd = parts[0];
+
+        if (baseCmd === "clear") {
+            terminalOutput.innerHTML = "";
+        } else if (baseCmd === "whoami") {
+            printHTML(`<h1>Rajneesh Kumar</h1>
+					<p class="bio">Electronics and Communication Engineering Undergrad at USICT<br>Delhi, India</p>`);
+        } else if (baseCmd === "skillfetch") {
+            printHTML(`<ul class="skills-list">
 						<li><strong>Languages:</strong> Python (Pandas, NumPy, Matplotlib), C, C++, SQL/MySQL, Bash Scripting</li>
 						<li><strong>Systems & Linux:</strong> Arch Linux (5+ years), Package/Dependency Management, Kernel Troubleshooting, Bootloader Management (GRUB/Systemd-boot), Driver Debugging</li>
 						<li><strong>Hardware & Embedded:</strong> ESP32, STM32, Arduino, TinyML, I2C/SPI Protocols, Robotics</li>
 						<li><strong>Developer Tools:</strong> Git/GitHub, Wireshark, KiCad (PCB Design), Ngspice, MATLAB/Octave, OrCAD, Neovim</li>
 					</ul>`);
-                break;
-            case "history | grep achievements":
-                printHTML(`<ul class="achievements-list">
+        } else if (cmd === "history | grep achievements") {
+            printHTML(`<ul class="achievements-list">
 						<li><strong>Smart India Hackathon (SIH) 2025:</strong> Internal round qualifier with team "The Junction Crew".</li>
 						<li><strong>3rd Place, "The Imitation Game" (Cryptography):</strong> Deciphered cryptographic puzzles in a field of 50+ teams (ACM Student Chapter, USICT).</li>
 						<li><strong>Gold Medal:</strong> University-wide sports event (Men's Yoga).</li>
 					</ul>`);
-                break;
-            case "pacman -Qi Raj | grep \"Contacts\"":
-                printHTML(`<div class="card">
+        } else if (cmd === "pacman -Qi Raj | grep \"Contacts\"") {
+            printHTML(`<div class="card">
                         <p><strong>GitHub:</strong> <a href="https://github.com/Rajneesh315" target="_blank">github.com/Rajneesh315</a></p>
                         <p><strong>LinkedIn:</strong> <a href="https://linkedin.com/in/god-of-night" target="_blank">linkedin.com/in/god-of-night</a></p>
                         <p><strong>Codeforces:</strong> <a href="https://codeforces.com/profile/god_of_night" target="_blank">codeforces.com/profile/god_of_night</a></p>
                         <p><strong>Email:</strong> <a href="mailto:rajneesh.6316412824@std.ggsipu.ac.in">rajneesh.6316412824@std.ggsipu.ac.in</a></p>
                     </div>`);
-                break;
-            case "uname -a":
-                printHTML(`<p>Rajneesh Kumar B.Tech 2024-28 ECE Edge-AI GNU/Linux</p>`);
-                break;
-            case "neofetch":
-            case "fastfetch":
-            case "fetch":
-                const fastfetchAscii = `                                         ┌────────────────────────────────────────────────────────────┐
+        } else if (baseCmd === "uname") {
+            printHTML(`<p>Rajneesh Kumar B.Tech 2024-28 ECE Edge-AI GNU/Linux Delhi, India</p>`);
+        } else if (baseCmd === "neofetch" || baseCmd === "fastfetch" || baseCmd === "fetch") {
+            const fastfetchAscii = `                                         ┌────────────────────────────────────────────────────────────┐
                                           rajneesh@ThinqArch
                                          └────────────────────────────────────────────────────────────┘
                                                                                    
@@ -286,60 +299,76 @@ document.addEventListener("DOMContentLoaded", () => {
           /               \\              │ ├ -> Graduation - 2028
          /                 \\             │ └ -> batman.png
         /      ,.-+-..      \\             Skills
-       /      ,/'   \`\\.      \\           │ ├ -> C, C++, Python, Rust, Bash
+       /      ,/'   \`\.       \\           │ ├ -> C, C++, Python, Rust, Bash
       /      .|'     \`|.   _  \\          │ ├ -> ESP32, Arduino, KiCad, Ngspice
      /       :|.     ,|;    \`+.\\         │ ├ -> Arch Linux, Kernel, Drivers
-    /        .\\:     ;/,      "&lt;\\        │ ├ -> <a href="https://github.com/Rajneesh315" target="_blank">github.com/Rajneesh315</a>
+    /        .\:     ;/,      "< \\        │ ├ -> <a href="https://github.com/Rajneesh315" target="_blank">github.com/Rajneesh315</a>
    /     __,--+"     "+--.__     \\       │ ├ -> <a href="https://linkedin.com/in/god-of-night" target="_blank">linkedin.com/in/god-of-night</a>
   /  _,+'"                 "'+._  \\      │ ├ -> 8.18 GiB / 16.00 GiB (51%)
  /,-'                           \`-.\\     │ ├ -> 11.66 MiB / 4.00 GiB (0%)
 '                                   '    │ ├ -> 19 hours, 52 mins
                                          └────────────────────────────────────────────────────────────┘`;
-                printHTML(`<div class="ascii-art" style="font-family: monospace; white-space: pre;">${fastfetchAscii}</div>`);
-                break;
-            case "ls":
-                if (currentDir === "~") {
-                    printHTML(`<p><span class="clickable-cmd exa-title" onclick="window.runCommand('cd projects')">projects</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat experience.txt')">experience.txt</span></p>`);
-                } else if (currentDir === "~/projects") {
-                    printHTML(`<p><span class="clickable-cmd exa-title" onclick="window.runCommand('cat predictive_maintenance')">predictive_maintenance</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat eda_linux')">eda_linux</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat robot_alarm')">robot_alarm</span></p>`);
+            printHTML(`<div class="ascii-art" style="font-family: monospace; white-space: pre;">${fastfetchAscii}</div>`);
+        } else if (baseCmd === "ls") {
+            let isLong = parts.includes("-l");
+            let dirArg = parts.find((a, i) => i > 0 && !a.startsWith("-"));
+            let targetDir = currentDir;
+            if (dirArg) {
+                if (dirArg === "projects" || dirArg === "./projects" || dirArg === "projects/") {
+                    targetDir = "~/projects";
+                } else if (dirArg === ".." || dirArg === "~") {
+                    targetDir = "~";
+                } else {
+                    printHTML(`<p class="error-msg">ls: cannot access '${dirArg}': No such file or directory</p>`);
+                    return;
                 }
-                break;
-            case "ls ./projects":
-            case "ls projects":
-                printHTML(`<p><span class="clickable-cmd exa-title" onclick="window.runCommand('cat projects/predictive_maintenance')">predictive_maintenance</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat projects/eda_linux')">eda_linux</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat projects/robot_alarm')">robot_alarm</span></p>`);
-                break;
-            default:
-                if (cmd.startsWith("cat ")) {
-                    let file = cmd.substring(4).trim();
+            }
 
-                    // Handle paths relative to current directory
-                    if (file.startsWith("./")) {
-                        file = file.substring(2);
-                    }
-                    if (currentDir === "~/projects" && !file.includes("/")) {
-                        file = "projects/" + file;
-                    }
+            if (targetDir === "~") {
+                if (isLong) {
+                    printHTML(`<div class="exa-table">
+                        <div class="exa-row"><div class="exa-cell tech-stack">[ Directory ]---</div><div class="exa-cell exa-date">[2023]</div><div class="exa-cell"><span class="clickable-cmd exa-title" onclick="window.runCommand('cd projects')">projects/</span></div></div>
+                        <div class="exa-row"><div class="exa-cell tech-stack">[ Markdown ]---</div><div class="exa-cell exa-date">[2023]</div><div class="exa-cell"><span class="clickable-cmd exa-title" onclick="window.runCommand('cat experience.txt')">experience.txt</span></div></div>
+                    </div>`);
+                } else {
+                    printHTML(`<p><span class="clickable-cmd exa-title" onclick="window.runCommand('cd projects')">projects</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat experience.txt')">experience.txt</span></p>`);
+                }
+            } else if (targetDir === "~/projects") {
+                let pfx = (currentDir === "~") ? "projects/" : "";
+                if (isLong) {
+                    printHTML(`<div class="exa-table">
+                        <div class="exa-row"><div class="exa-cell tech-stack">[ C++, Python, ESP32, MPU6500 ]---</div><div class="exa-cell exa-date">[2023]</div><div class="exa-cell"><span class="clickable-cmd exa-title" onclick="window.runCommand('cat ${pfx}predictive_maintenance.txt')">predictive_maintenance.txt</span></div></div>
+                        <div class="exa-row"><div class="exa-cell tech-stack">[ KiCad, Ngspice ]---</div><div class="exa-cell exa-date">[2023]</div><div class="exa-cell"><span class="clickable-cmd exa-title" onclick="window.runCommand('cat ${pfx}eda_linux.txt')">eda_linux.txt</span></div></div>
+                        <div class="exa-row"><div class="exa-cell tech-stack">[ Arduino, C++ ]---</div><div class="exa-cell exa-date">[2023]</div><div class="exa-cell"><span class="clickable-cmd exa-title" onclick="window.runCommand('cat ${pfx}robot_alarm.txt')">robot_alarm.txt</span></div></div>
+                    </div>`);
+                } else {
+                    printHTML(`<p><span class="clickable-cmd exa-title" onclick="window.runCommand('cat ${pfx}predictive_maintenance.txt')">predictive_maintenance.txt</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat ${pfx}eda_linux.txt')">eda_linux.txt</span>&nbsp;&nbsp;<span class="clickable-cmd exa-title" onclick="window.runCommand('cat ${pfx}robot_alarm.txt')">robot_alarm.txt</span></p>`);
+                }
+            }
+        } else if (baseCmd === "cat") {
+            let file = cmd.substring(4).trim();
+            if (file.startsWith("./")) {
+                file = file.substring(2);
+            }
+            if (currentDir === "~/projects" && !file.includes("/")) {
+                file = "projects/" + file;
+            }
 
-                    if (file === "experience.txt") {
-                        printHTML(`<div class="card">
+            if (file === "experience.txt") {
+                printHTML(`<div class="card">
 						<p>Research Intern at CPS Lab, IIC DU South Campus (Jun 2026 - Present). Focus: Investigating periodic federated weight-averaging across digital twin instances to improve sim-to-sim transfer robustness for robotic manipulation tasks.</p>
 					</div>`);
-                    } else if (file.startsWith("projects/") && PROJECT_CONTENT[file.substring(9)]) {
-                        printHTML(`<div class="project-details card">${PROJECT_CONTENT[file.substring(9)]}</div>`);
-                    } else if (PROJECT_CONTENT[file]) {
-                        printHTML(`<div class="project-details card">${PROJECT_CONTENT[file]}</div>`);
-                    } else {
-                        printHTML(`<p class="error-msg">cat: ${cmd.substring(4).trim()}: No such file or directory</p>`);
-                    }
-                } else {
-                    printHTML(`<p class="error-msg">fish: command not found: ${cmd.split(" ")[0]}</p>`);
-                }
-                break;
+            } else if (file.startsWith("projects/") && PROJECT_CONTENT[file.substring(9)]) {
+                printHTML(`<div class="project-details card">${PROJECT_CONTENT[file.substring(9)]}</div>`);
+            } else if (PROJECT_CONTENT[file]) {
+                printHTML(`<div class="project-details card">${PROJECT_CONTENT[file]}</div>`);
+            } else {
+                printHTML(`<p class="error-msg">cat: ${cmd.substring(4).trim()}: No such file or directory</p>`);
+            }
+        } else {
+            printHTML(`<p class="error-msg">fish: command not found: ${baseCmd}</p>`);
         }
-
-        window.scrollTo(0, document.body.scrollHeight);
     }
-
     function appendPrompt(cmd) {
         const block = document.createElement("div");
         block.className = "prompt-line";
