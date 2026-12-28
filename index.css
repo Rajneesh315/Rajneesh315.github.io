@@ -3,9 +3,10 @@
 :root {
 	color-scheme: light dark;
 	--link-color: rgb(51, 65, 60);
-	--border-color: #ccc;
+	--page-bg: #fcfaf2;
+	--border-color: #d8d3c4;
 	--term-dim: rgba(0, 0, 0, 0.55);
-	--popup-bg: #f9f9f9;
+	--popup-bg: #fffefa;
 	--prompt-color: navy;
 	--selected-bg: rgb(51, 65, 60);
 	--selected-text: #fff;
@@ -14,6 +15,7 @@
 @media (prefers-color-scheme: dark) {
 	:root {
 		--link-color: #a5c5b9;
+		--page-bg: rgb(19, 19, 19);
 		--border-color: #333;
 		--term-dim: rgba(245, 245, 220, 0.5);
 		--popup-bg: #222;
@@ -27,12 +29,15 @@
 html {
 	width: auto;
 	height: auto;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 body {
 	margin: 0;
 	min-height: 100vh;
 	overflow-x: hidden;
+	background-color: var(--page-bg);
 }
 
 [hidden] {
@@ -67,12 +72,19 @@ body {
 
 .terminal-body {
 	box-sizing: border-box;
+	width: 88%;
+	max-width: 1500px;
 	min-height: 100vh;
-	padding: 1.5rem;
+	margin: 0 auto;
+	padding: 1.5rem 0;
 	font-family: monospace;
 	font-size: 1.05rem;
 	line-height: 1.6;
 	overflow-wrap: anywhere;
+}
+
+#terminal-output {
+	container-type: inline-size;
 }
 
 /* Prompt */
@@ -227,7 +239,9 @@ li {
 	}
 }
 
+/* --art-width is the banner width in em, measured in index.js. */
 .ascii-art {
+	font-size: min(1em, calc(100cqw / var(--art-width, 40)));
 	white-space: pre;
 	font-weight: bold;
 	line-height: 1.2;
@@ -470,6 +484,7 @@ a:hover,
 
 @media (max-width: 600px) {
 	.terminal-body {
+		width: auto;
 		padding: 1rem;
 		font-size: 0.95rem;
 	}
@@ -485,12 +500,19 @@ a:hover,
 
 	.interactive-prompt {
 		position: relative;
+		flex-wrap: wrap;
 		align-items: baseline;
 	}
 
-	/* Let the suggestion list use the full width of the screen. */
+	/* The suggestion list uses the full width of the screen, and the input
+	   moves to its own line when the placeholder does not fit beside the prompt. */
 	.input-wrapper {
 		position: static;
+		flex-basis: 11.25rem;
+	}
+
+	#terminal-input::placeholder {
+		font-size: 0.72rem;
 	}
 
 	#autocomplete-popup {

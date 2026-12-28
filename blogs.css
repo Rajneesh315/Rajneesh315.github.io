@@ -9,6 +9,12 @@ body {
 	margin: 0;
 }
 
+@media (prefers-color-scheme: light) {
+	body {
+		background-color: #fcfaf2;
+	}
+}
+
 .notes {
 	max-width: 800px;
 	margin: 0 auto;

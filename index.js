@@ -255,6 +255,15 @@ function renderList(entries) {
     return `<ul>${entries.map(([label, text]) => `<li><strong>${label}:</strong> ${text}</li>`).join("")}</ul>`;
 }
 
+// Fonts draw the block characters at different widths, so measure the banner
+// and let the stylesheet shrink it to fit narrow screens.
+function fitBanner(banner) {
+    const range = document.createRange();
+    range.selectNodeContents(banner);
+    const width = range.getBoundingClientRect().width / parseFloat(getComputedStyle(banner).fontSize);
+    banner.style.setProperty("--art-width", (width + 0.1).toFixed(2));
+}
+
 function renderTable(rows) {
     return `<div class="exa-table">${rows.map(([kind, date, name]) =>
         `<div class="exa-row"><div class="exa-cell tech-stack">[ ${escapeHTML(kind)} ]</div>` +
@@ -280,7 +289,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const prompt = document.getElementById("active-prompt-sym");
     // On touch screens, focusing the input would open the keyboard over the output.
     const canHover = window.matchMedia("(hover: hover)").matches;
-    const placeholder = canHover ? "press space for suggestions" : "type a command";
+    const placeholder = canHover ? "press space for suggestions" : "type space for suggestions";
     const history = [];
     let historyIndex = 0;
     let directory = "~";
@@ -647,6 +656,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ["whoami", "cat experience.txt", "ls ./projects", "skillfetch", ACHIEVEMENTS_COMMAND, CONTACTS_COMMAND]
             .map(command => commandButton(command)).join("") +
         '</div><p>Or read my <a href="blogs.html">research notes</a>.</p>');
+    fitBanner(output.querySelector(".ascii-art"));
     input.placeholder = placeholder;
     updatePrompt();
     inputLine.hidden = false;
