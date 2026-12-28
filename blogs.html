@@ -1,25 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-	<meta charset="UTF-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="icon" href="/resources/favicon.ico">
-	<link rel="stylesheet" href="common.css">
-	<link href="blogs.css" rel="stylesheet">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Comfortaa&family=Righteous&display=swap" rel="stylesheet">
-	<title>Blogs</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Research notes from Rajneesh Kumar’s CPS Lab internship.">
+    <link rel="icon" href="resources/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa&family=Righteous&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="blogs.css">
+    <title>Research Notes | Rajneesh Kumar</title>
 </head>
-
 <body>
-	<h1><span id="prompt"></span><a href="index.html">Home</a>\<a href="blogs.html">Blogs</a></h1>
-
-
-		<script src="common.js"></script>
-
+    <main class="notes">
+        <nav aria-label="Breadcrumb"><a href="index.html">Home</a> / Research notes</nav>
+        <article>
+            <h1>What changed after training to 3 million steps</h1>
+            <p>Rajneesh Kumar · CPS Lab internship · 5 December 2026</p>
+            <p>I compared fixed physics, centralized domain randomization and two-client federated training for a simulated Franka Panda pick-and-place task. Each policy reached 3 million steps. The fixed and centralized policies continued from their 2 million step models, and the federated policy was trained from the start.</p>
+            <h2>Testing unfamiliar physics</h2>
+            <p>Across six unfamiliar settings, fixed physics succeeded in 389 of 1,200 episodes (32.42%), centralized randomization in 149 (12.42%) and federated training in 403 (33.58%). Each setting used 200 episodes.</p>
+            <figure>
+                <img src="resources/projects/internship/success-by-physics-setting.webp" width="1696" height="1042" alt="Success rates across the nine tested physics settings">
+                <figcaption>Results across the tested physics settings.</figcaption>
+            </figure>
+            <h2>Looking at target height</h2>
+            <p>On usual physics, the federated policy reached 52 of 55 table-level targets and 22 of 34 targets up to 5 cm high. None of the three policies reached any of the 111 targets more than 5 cm above the cube’s resting height.</p>
+            <figure>
+                <img src="resources/projects/internship/success-by-target-height.webp" width="1585" height="838" alt="Success counts grouped by target height">
+                <figcaption>Success counts by target height.</figcaption>
+            </figure>
+            <h2>What the results show</h2>
+            <p>Federated training had the highest success rate in this run. Each method used one training seed, and the federated experiment used one client split. More runs are needed to establish whether the ordering repeats.</p>
+            <p><a href="https://github.com/CPS-Lab-IIC-Projects/Federated_Domain_randomization_sim-to-sim">View the research repository</a></p>
+        </article>
+    </main>
 </body>
-
 </html>

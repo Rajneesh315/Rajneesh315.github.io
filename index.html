@@ -1,42 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-	<meta charset="UTF-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="icon" href="/resources/favicon.ico">
-	<title>Rajneesh Kumar</title>
-	<link rel="stylesheet" href="common.css">
-	<link href="index.css" rel="stylesheet">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Comfortaa&family=Righteous&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rajneesh Kumar’s portfolio of embedded systems, Edge AI, FPGA design and robotics research.">
+    <meta property="og:title" content="Rajneesh Kumar | Engineering Portfolio">
+    <meta property="og:description" content="Explore embedded systems, FPGA projects and robotics research.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="resources/favicon.ico">
+    <title>Rajneesh Kumar | Engineering Portfolio</title>
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa&family=Righteous&display=swap" rel="stylesheet">
+    <script src="index.js" defer></script>
 </head>
-
 <body>
-	<!-- Hidden element for common.js compatibility -->
-	<span id="prompt" style="display:none"></span>
-
-	<main class="terminal-container" id="terminal-app">
-		<div class="terminal-window">
-			<div class="terminal-body" id="terminal-body">
-				<div id="terminal-output"></div>
-				<div class="prompt-line interactive-prompt" id="input-line" style="display: none;">
-					<span class="prompt-sym" id="active-prompt-sym"></span>
-					<div class="input-wrapper">
-						<input type="text" id="terminal-input" autocomplete="off" spellcheck="false"
-							placeholder="press space for suggestions" />
-						<ul id="autocomplete-popup"></ul>
-					</div>
-				</div>
-			</div>
-		</div>
-	</main>
-
-	<!-- Scripts placed at the end so elements exist -->
-	<script src="common.js"></script>
-	<script src="index.js"></script>
+    <main class="terminal-container" id="terminal-app">
+        <div class="terminal-window">
+            <div class="terminal-body" id="terminal-body">
+                <div id="terminal-output" aria-live="polite" aria-relevant="additions"></div>
+                <div class="prompt-line interactive-prompt" id="input-line" hidden>
+                    <span class="prompt-sym" id="active-prompt-sym" aria-hidden="true"></span>
+                    <div class="input-wrapper">
+                        <label class="sr-only" for="terminal-input">Portfolio command</label>
+                        <input type="text" id="terminal-input" autocomplete="off" spellcheck="false"
+                            autocapitalize="off" autocorrect="off"
+                            role="combobox" aria-autocomplete="list" aria-expanded="false"
+                            aria-controls="autocomplete-popup">
+                        <ul id="autocomplete-popup" role="listbox" aria-label="Command suggestions" hidden></ul>
+                    </div>
+                </div>
+                <noscript>
+                    <h1>Rajneesh Kumar</h1>
+                    <p>Electronics and Communication Engineering undergraduate at USICT, GGSIPU, Delhi.</p>
+                    <h2>Projects</h2>
+                    <ul>
+                        <li><a href="https://github.com/Rajneesh315/Predicitive-Maintenance-System-on-ESP32-S3">Predictive Maintenance using Edge AI</a></li>
+                        <li><a href="https://github.com/Nitin-Shukla-eng/AI-Accelerator-on-FPGA">FPGA AI Accelerator</a></li>
+                        <li>Electronic Design Automation on Linux</li>
+                        <li>Autonomous Line-Following Robot</li>
+                    </ul>
+                    <p><a href="blogs.html">Research notes</a></p>
+                    <h2>Research</h2>
+                    <p><a href="https://github.com/CPS-Lab-IIC-Projects/Federated_Domain_randomization_sim-to-sim">Federated domain randomization at CPS Lab</a></p>
+                    <p><a href="mailto:rajneesh.6316412824@std.ggsipu.ac.in">Email Rajneesh</a></p>
+                </noscript>
+            </div>
+        </div>
+    </main>
 </body>
-
 </html>

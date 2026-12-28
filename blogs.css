@@ -1,0 +1,48 @@
+/* blogs.css */
+
+html {
+	width: auto;
+	height: auto;
+}
+
+body {
+	margin: 0;
+}
+
+.notes {
+	max-width: 800px;
+	margin: 0 auto;
+	padding: 2rem 1rem;
+	line-height: 1.65;
+}
+
+.notes h1,
+.notes h2 {
+	font-family: 'Righteous', 'Comfortaa', cursive;
+	font-weight: normal;
+	line-height: 1.25;
+}
+
+.notes a,
+.notes a:hover {
+	font-size: inherit;
+	text-decoration-thickness: 2px;
+	text-decoration-color: currentColor;
+}
+
+.notes figure {
+	margin: 1.5rem 0;
+	text-align: center;
+}
+
+.notes img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 0 auto;
+}
+
+.notes figcaption {
+	margin-top: 0.35rem;
+	font-size: 0.9rem;
+}
